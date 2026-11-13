@@ -6,10 +6,12 @@ A local, Mac-native widget dashboard for the **Corsair Xeneon Edge™** touchscr
 **Website:** [vardek.app](https://vardek.app) · **Download:** [latest release](https://github.com/vardekapp/Vardek/releases/latest) · **vs iCUE:** [comparison](https://vardek.app/vs-icue/)
 
 > [!IMPORTANT]
-> **Upgrading to 1.0.25?** From 1.0.19 or later, install the new app; nothing else
-> to do from 1.0.24, and [one small change](#upgrading-to-1025) from 1.0.23 or
-> earlier. Upgrading from 1.0.18 or earlier, the add-on widgets were renamed and
-> must be reinstalled — follow the [upgrade steps](#upgrading-to-1025) below.
+> **Upgrading to 1.0.26?** From 1.0.19 or later, install the new app. The one
+> thing to know: an add-on or a widget of your own that isn't approved yet shows
+> an empty cell until you approve it in **Admin → Widgets**
+> ([details](#upgrading-to-1026)). Upgrading from 1.0.18 or earlier, the add-on
+> widgets were renamed and must be reinstalled — follow the
+> [upgrade steps](#upgrading-to-1026) below.
 
 ![Vardek dashboard — macro buttons, system sensors, and clock on the Xeneon Edge](assets/screenshots/dashboard.png)
 
@@ -49,17 +51,39 @@ Verify the download against `SHA256SUMS.txt` (attached to each release) if you l
 shasum -a 256 -c SHA256SUMS.txt
 ```
 
-## Upgrading to 1.0.25
+## Upgrading to 1.0.26
 
+<a name="upgrading-to-1025"></a>
 <a name="upgrading-to-1024"></a>
 <a name="upgrading-to-1023"></a>
 <a name="upgrading-to-1022"></a>
 <a name="upgrading-to-1021"></a>
 <a name="upgrading-to-1020"></a>
-**Install the app.** Quit Vardek, open `Vardek-1.0.25.dmg`, and drag **Vardek**
+**Install the app.** Quit Vardek, open `Vardek-1.0.26.dmg`, and drag **Vardek**
 into **Applications**, replacing the old copy. Open Vardek.
 
-**Coming from 1.0.24?** Installing is all you need; nothing new to do.
+**New in 1.0.26, for everyone upgrading:**
+
+- **Add-ons and your own widgets load only after you approve them.** A widget
+  that is new, changed on disk, or revoked is not loaded at all until you approve
+  it in **Admin → Widgets**; its cell stays empty, with a "needs approval in
+  Settings" note. Before, approval only gated the network proxy and stored keys.
+  Widgets you have already approved keep working. Revoking a widget removes it
+  from the page straight away.
+- **Your own widgets, stricter manifests:** `subscriptions` may list only
+  `sensors` and `config`, each once; `refreshInterval` must be 1–86400 seconds;
+  `canvas` 1–16384; `sizes` at most 64 entries. A widget that doesn't qualify is
+  listed with the reason in **Admin → Widgets**. The official add-ons and bundled
+  widgets already qualify.
+- **Limits on installed widgets:** at most 256 widget folders in the widgets
+  folder, and 512 MB across all widgets.
+- **If your `config.json` is a symbolic link,** Vardek now stops at launch and
+  asks you to replace the link with the file itself. Vardek reads `config.json`
+  and its approval and state files only if they are ordinary files of reasonable
+  size.
+
+**Coming from 1.0.24 or 1.0.25?** Installing is all you need, plus the 1.0.26
+notes above.
 
 **Coming from 1.0.19, 1.0.20, 1.0.21, 1.0.22 or 1.0.23?** Installing is all you
 need; your pages, settings and approvals carry over. One thing changed in 1.0.24:
@@ -240,6 +264,39 @@ No. Vardek runs full-screen on any macOS display, so you can try it before the
 Edge™ arrives. The layout is built for the panel's 2560×720 shape and reads
 best there, but nothing requires that hardware.
 </details>
+
+## What changed in 1.0.26
+
+Security and reliability release. Full notes on the
+[release page](https://github.com/vardekapp/Vardek/releases/tag/v1.0.26).
+
+- **Add-ons and your own widgets load only after approval.** A widget that is new,
+  changed on disk or revoked is not loaded until you approve it in **Admin →
+  Widgets**; its cell stays empty with a "needs approval in Settings" note.
+  Approval used to gate only the network proxy and stored keys. Revoking removes
+  the widget from the page straight away.
+- **Stricter widget manifests.** `subscriptions` may list only `sensors` and
+  `config`, each once; `refreshInterval` is 1–86400 seconds, `canvas` 1–16384,
+  and `sizes` at most 64 entries. A widget that doesn't qualify is listed with the
+  reason in Admin. All official add-ons and bundled widgets qualify.
+- **Settings files are read more carefully.** Vardek reads `config.json` and its
+  approval and state files only if they are ordinary files of reasonable size. A
+  symbolic-link `config.json` stops Vardek at launch with a message asking you to
+  replace it with the file itself. A file that is briefly missing or replaced no
+  longer stops Vardek noticing later edits.
+- **Limits on installed widgets:** at most 256 widget folders and 512 MB across
+  all widgets.
+- **Timed-out shell actions are stopped more thoroughly.** A background job that
+  ignores the stop request is now force-killed together with the action.
+- **The helper process is guaranteed to exit.** If it ignores the request to
+  quit, Vardek force-quits it, including when you quit Vardek.
+- **Clearer message when no display matches.** If the saved display is gone and no
+  Xeneon Edge is connected, the reason now appears in an alert, and the Edge
+  fallback from 1.0.25 is logged.
+- **Stricter checks on monitor-control replies** and on system text that isn't
+  valid UTF-8, and monitor-control work is queued per subsystem.
+
+See [Upgrading to 1.0.26](#upgrading-to-1026) for what to check after installing.
 
 ## What changed in 1.0.25
 
