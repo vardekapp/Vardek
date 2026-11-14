@@ -24,6 +24,13 @@ a display in Settings → System.
   bundled widgets do) need their API key entered in the widget's settings — a
   missing key shows an auth prompt in the widget.
 
+## A widget's cell is empty ("needs approval in Settings")
+
+Since 1.0.26 an add-on or a widget of your own loads only after you approve it.
+Open Admin (⌘A) → **Widgets**, review it, and click **Approve**. A widget whose
+files changed (for example after an update) needs approving again. Bundled
+widgets need no approval.
+
 ## Touch stopped working
 
 Usually the Accessibility or Input Monitoring grant was lost (a driver
