@@ -6,12 +6,12 @@ A local, Mac-native widget dashboard for the **Corsair Xeneon Edge™** touchscr
 **Website:** [vardek.app](https://vardek.app) · **Download:** [latest release](https://github.com/vardekapp/Vardek/releases/latest) · **vs iCUE:** [comparison](https://vardek.app/vs-icue/)
 
 > [!IMPORTANT]
-> **Upgrading to 1.0.26?** From 1.0.19 or later, install the new app. The one
-> thing to know: an add-on or a widget of your own that isn't approved yet shows
-> an empty cell until you approve it in **Admin → Widgets**
-> ([details](#upgrading-to-1026)). Upgrading from 1.0.18 or earlier, the add-on
-> widgets were renamed and must be reinstalled — follow the
-> [upgrade steps](#upgrading-to-1026) below.
+> **Upgrading to 1.0.27?** From 1.0.26, install the new app; nothing else to do.
+> From 1.0.19 to 1.0.25, the one thing to know: an add-on or a widget of your own
+> that isn't approved yet shows an empty cell until you approve it in
+> **Admin → Widgets** ([details](#upgrading-to-1027)). Upgrading from 1.0.18 or
+> earlier, the add-on widgets were renamed and must be reinstalled — follow the
+> [upgrade steps](#upgrading-to-1027) below.
 
 ![Vardek dashboard — macro buttons, system sensors, and clock on the Xeneon Edge](assets/screenshots/dashboard.png)
 
@@ -51,18 +51,26 @@ Verify the download against `SHA256SUMS.txt` (attached to each release) if you l
 shasum -a 256 -c SHA256SUMS.txt
 ```
 
-## Upgrading to 1.0.26
+## Upgrading to 1.0.27
 
+<a name="upgrading-to-1026"></a>
 <a name="upgrading-to-1025"></a>
 <a name="upgrading-to-1024"></a>
 <a name="upgrading-to-1023"></a>
 <a name="upgrading-to-1022"></a>
 <a name="upgrading-to-1021"></a>
 <a name="upgrading-to-1020"></a>
-**Install the app.** Quit Vardek, open `Vardek-1.0.26.dmg`, and drag **Vardek**
+**Install the app.** Quit Vardek, open `Vardek-1.0.27.dmg`, and drag **Vardek**
 into **Applications**, replacing the old copy. Open Vardek.
 
-**New in 1.0.26, for everyone upgrading:**
+**Coming from 1.0.26?** Installing is all you need. One thing behaves
+differently in 1.0.27:
+
+- **Sound needs a tap.** Widgets can now play sound, and nothing plays until you
+  touch that widget. A widget of your own that started sound by itself (with Web
+  Audio) now stays silent until you tap it.
+
+**Coming from 1.0.25 or earlier, also new since 1.0.26:**
 
 - **Add-ons and your own widgets load only after you approve them.** A widget
   that is new, changed on disk, or revoked is not loaded at all until you approve
@@ -83,7 +91,7 @@ into **Applications**, replacing the old copy. Open Vardek.
   size.
 
 **Coming from 1.0.24 or 1.0.25?** Installing is all you need, plus the 1.0.26
-notes above.
+and 1.0.27 notes above.
 
 **Coming from 1.0.19, 1.0.20, 1.0.21, 1.0.22 or 1.0.23?** Installing is all you
 need; your pages, settings and approvals carry over. One thing changed in 1.0.24:
@@ -264,6 +272,24 @@ No. Vardek runs full-screen on any macOS display, so you can try it before the
 Edge™ arrives. The layout is built for the panel's 2560×720 shape and reads
 best there, but nothing requires that hardware.
 </details>
+
+## What changed in 1.0.27
+
+Widget sound. Full notes on the
+[release page](https://github.com/vardekapp/Vardek/releases/tag/v1.0.27).
+
+- **Widgets can play sound**
+  ([#8](https://github.com/vardekapp/Vardek/issues/8)). A widget can play `.mp3`
+  files that ship in its own folder, with an ordinary `<audio>` element. Up to 32
+  sounds per widget; file names may use letters, digits, `_`, `.`, `-` and `/`.
+- **Sound needs a tap.** Nothing plays until you touch the widget itself.
+  Swiping between pages or tapping the page dots does not start it. This also
+  applies to widgets that use Web Audio, which could start on their own before.
+- **Not supported:** video, streams, and audio loaded from the internet,
+  including hosts a widget lists in `permissions.proxy`. Playback cannot be sent
+  to AirPlay.
+
+See [Upgrading to 1.0.27](#upgrading-to-1027) for what to check after installing.
 
 ## What changed in 1.0.26
 
