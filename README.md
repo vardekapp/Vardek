@@ -6,12 +6,12 @@ A local, Mac-native widget dashboard for the **Corsair Xeneon Edge™** touchscr
 **Website:** [vardek.app](https://vardek.app) · **Download:** [latest release](https://github.com/vardekapp/Vardek/releases/latest) · **vs iCUE:** [comparison](https://vardek.app/vs-icue/)
 
 > [!IMPORTANT]
-> **Upgrading to 1.0.27?** From 1.0.26, install the new app; nothing else to do.
-> From 1.0.19 to 1.0.25, the one thing to know: an add-on or a widget of your own
-> that isn't approved yet shows an empty cell until you approve it in
-> **Admin → Widgets** ([details](#upgrading-to-1027)). Upgrading from 1.0.18 or
-> earlier, the add-on widgets were renamed and must be reinstalled — follow the
-> [upgrade steps](#upgrading-to-1027) below.
+> **Upgrading to 1.0.28?** It needs **macOS 13.3 or later**. From 1.0.26 or 1.0.27,
+> install the new app; nothing else to do. From 1.0.19 to 1.0.25, the one thing to
+> know: an add-on or a widget of your own that isn't approved yet shows an empty cell
+> until you approve it in **Admin → Widgets** ([details](#upgrading-to-1028)).
+> Upgrading from 1.0.18 or earlier, the add-on widgets were renamed and must be
+> reinstalled — follow the [upgrade steps](#upgrading-to-1028) below.
 
 ![Vardek dashboard — macro buttons, system sensors, and clock on the Xeneon Edge](assets/screenshots/dashboard.png)
 
@@ -21,7 +21,7 @@ Corsair ships the Xeneon Edge™ widget layer only for Windows, through iCUE. On
 macOS the 2560×720 panel arrives as a blank second display. Vardek rebuilds
 that widget layer natively for the Mac: a full-screen, touch-driven grid of
 six bundled widgets plus any Vardek-format add-on you drop in, running
-entirely on your machine. Free, macOS 13+, signed and notarized by Apple.
+entirely on your machine. Free, macOS 13.3+, signed and notarized by Apple.
 
 ## Local-first
 
@@ -32,9 +32,12 @@ on-device. When a widget does need live data — weather, launches, earthquakes 
 it makes only the exact API calls its manifest lists, and nothing else leaves
 your Mac. API keys live in the macOS Keychain, never in a plaintext config file.
 
+There is one exception, and it is off unless you turn it on: a widget you give
+[Mac access](#mac-access).
+
 ## Requirements
 
-- macOS 13 (Ventura) or later
+- macOS 13.3 (Ventura) or later
 - Apple Silicon Mac (CPU/GPU temperature sensors are Apple Silicon-only)
 - A Corsair Xeneon Edge™ over USB-C (optional — Vardek also runs on any display
   so you can try it)
@@ -51,8 +54,9 @@ Verify the download against `SHA256SUMS.txt` (attached to each release) if you l
 shasum -a 256 -c SHA256SUMS.txt
 ```
 
-## Upgrading to 1.0.27
+## Upgrading to 1.0.28
 
+<a name="upgrading-to-1027"></a>
 <a name="upgrading-to-1026"></a>
 <a name="upgrading-to-1025"></a>
 <a name="upgrading-to-1024"></a>
@@ -60,11 +64,19 @@ shasum -a 256 -c SHA256SUMS.txt
 <a name="upgrading-to-1022"></a>
 <a name="upgrading-to-1021"></a>
 <a name="upgrading-to-1020"></a>
-**Install the app.** Quit Vardek, open `Vardek-1.0.27.dmg`, and drag **Vardek**
+**Install the app.** Quit Vardek, open `Vardek-1.0.28.dmg`, and drag **Vardek**
 into **Applications**, replacing the old copy. Open Vardek.
 
-**Coming from 1.0.26?** Installing is all you need. One thing behaves
-differently in 1.0.27:
+**On macOS 13.0, 13.1 or 13.2?** Update macOS first. Vardek 1.0.28 needs 13.3.
+
+**Coming from 1.0.27?** Installing is all you need. No widget gets Mac access by
+updating. One thing changed for widgets you wrote yourself:
+
+- **Scripts reach the internet only through Vardek's proxy.** A widget that called
+  `fetch` or opened a `WebSocket` to a declared host directly must use
+  `xemd.proxy.fetch`. The official add-ons and bundled widgets already do.
+
+**Coming from 1.0.26, also new since 1.0.27:**
 
 - **Sound needs a tap.** Widgets can now play sound, and nothing plays until you
   touch that widget. A widget of your own that started sound by itself (with Web
@@ -90,8 +102,8 @@ differently in 1.0.27:
   and its approval and state files only if they are ordinary files of reasonable
   size.
 
-**Coming from 1.0.24 or 1.0.25?** Installing is all you need, plus the 1.0.26
-and 1.0.27 notes above.
+**Coming from 1.0.24 or 1.0.25?** Installing is all you need, plus the 1.0.26,
+1.0.27 and 1.0.28 notes above.
 
 **Coming from 1.0.19, 1.0.20, 1.0.21, 1.0.22 or 1.0.23?** Installing is all you
 need; your pages, settings and approvals carry over. One thing changed in 1.0.24:
@@ -182,6 +194,29 @@ add-on widgets (clocks, weather, space, finance, aviation, generative art).
 Always review any public widget before installing; install same as any
 add-on widget above.
 
+### Mac access
+
+Widgets run in a sandbox and can't read files on your Mac. Since 1.0.28 a widget can
+ask for more: **Mac access** lets it run a program that comes in its folder, outside the
+sandbox. That makes widgets possible that show something from your own Mac, such as the
+add-on
+[Claude Usage](https://github.com/vardekapp/vardek-widgets/tree/main/app.vardek.claude-usage).
+
+> [!WARNING]
+> With Mac access a widget's program can read, change or delete any file you can, run
+> other programs, send your data over the internet, and use any macOS permission you
+> have given Vardek. **Vardek does not check or limit what it does.** Turn it on only for
+> authors you trust. You accept the risk.
+
+- **It is off until you turn it on.** Approving a widget does not turn it on. There is a
+  second step in **Admin → Widgets**, with its own warning.
+- **Any change to the widget turns it off again,** and so does removing it.
+- **You can turn it off at any time.** That stops the program, but does not undo what it
+  has already done.
+- **None of the bundled widgets use it,** and updating Vardek never turns it on.
+
+![Claude Usage, an add-on that uses Mac access, with made-up numbers](assets/screenshots/claude-usage.png)
+
 | | |
 |---|---|
 | ![Weather](assets/screenshots/weather.png) | ![Calendar](assets/screenshots/calendar.png) |
@@ -235,8 +270,10 @@ No. The daemon opens no network port at all; it runs as a signature-verified
 child process of the app and talks to it over private pipes. No
 cloud, no account, no telemetry. The only network traffic is the API calls a
 data widget explicitly makes, and those go through an audited proxy limited to
-hosts the widget declares in its manifest. Full detail on the
-[privacy page](https://vardek.app/privacy/).
+hosts the widget declares in its manifest, plus an update check when you ask for
+one. A widget you give [Mac access](#mac-access) is outside those limits: its
+program could send data anywhere. That is off unless you turn it on. Full detail
+on the [privacy page](https://vardek.app/privacy/).
 </details>
 
 <details>
@@ -273,6 +310,27 @@ Edge™ arrives. The layout is built for the panel's 2560×720 shape and reads
 best there, but nothing requires that hardware.
 </details>
 
+## What changed in 1.0.28
+
+Mac access for widgets, and security hardening. Full notes on the
+[release page](https://github.com/vardekapp/Vardek/releases/tag/v1.0.28).
+
+- **Mac access** ([#7](https://github.com/vardekapp/Vardek/issues/7)). A widget can
+  include a program that runs on your Mac, outside the sandbox, if you turn it on in a
+  second step after approval. See [Mac access](#mac-access) for what that allows.
+- **New add-on: Claude Usage.** Claude Code and Cowork use at API prices against your
+  plan's price, with your plan limits.
+- **macOS 13.3 is the new minimum.** macOS itself now refuses to start Vardek's
+  background process for any program other than Vardek, which needs 13.3.
+- **Revoking is safer.** If a revoke can't be saved, the old approval is removed instead
+  of coming back at the next start.
+- **Settings stays responsive.** Widgets can no longer use up all of the app's request
+  slots.
+- **Widget scripts reach declared hosts only through the proxy,** and the proxy reports
+  responses that are cut short or not text instead of passing them on as complete.
+
+See [Upgrading to 1.0.28](#upgrading-to-1028) for what to check after installing.
+
 ## What changed in 1.0.27
 
 Widget sound. Full notes on the
@@ -289,7 +347,7 @@ Widget sound. Full notes on the
   including hosts a widget lists in `permissions.proxy`. Playback cannot be sent
   to AirPlay.
 
-See [Upgrading to 1.0.27](#upgrading-to-1027) for what to check after installing.
+See [Upgrading to 1.0.28](#upgrading-to-1028) for what to check after installing.
 
 ## What changed in 1.0.26
 
@@ -491,7 +549,10 @@ Local-only by design. Since 1.0.18 nothing listens on any port, not even
 loopback: the app launches its daemon as a child process and the two talk over
 private pipes after verifying each other's code signature. The only traffic that leaves your Mac is the specific
 API call a widget you enable makes (e.g. Weather fetching a forecast), limited
-to the exact hosts that widget declares. Full details at
+to the exact hosts that widget declares, and an update check when you ask for one.
+**The exception is a widget you have given [Mac access](#mac-access):** its program
+runs outside these limits, and could read your files and send data anywhere. It is
+off unless you turn it on. Full details at
 [vardek.app/privacy](https://vardek.app/privacy/).
 
 ## License
