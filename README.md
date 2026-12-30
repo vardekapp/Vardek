@@ -6,12 +6,12 @@ A local, Mac-native widget dashboard for the **Corsair Xeneon Edge™** touchscr
 **Website:** [vardek.app](https://vardek.app) · **Download:** [latest release](https://github.com/vardekapp/Vardek/releases/latest) · **vs iCUE:** [comparison](https://vardek.app/vs-icue/)
 
 > [!IMPORTANT]
-> **Upgrading to 1.0.28?** It needs **macOS 13.3 or later**. From 1.0.26 or 1.0.27,
+> **Upgrading to 1.0.29?** It needs **macOS 14.4 or later**. From 1.0.26 or later,
 > install the new app; nothing else to do. From 1.0.19 to 1.0.25, the one thing to
 > know: an add-on or a widget of your own that isn't approved yet shows an empty cell
-> until you approve it in **Admin → Widgets** ([details](#upgrading-to-1028)).
+> until you approve it in **Admin → Widgets** ([details](#upgrading-to-1029)).
 > Upgrading from 1.0.18 or earlier, the add-on widgets were renamed and must be
-> reinstalled — follow the [upgrade steps](#upgrading-to-1028) below.
+> reinstalled — follow the [upgrade steps](#upgrading-to-1029) below.
 
 ![Vardek dashboard — macro buttons, system sensors, and clock on the Xeneon Edge](assets/screenshots/dashboard.png)
 
@@ -21,7 +21,7 @@ Corsair ships the Xeneon Edge™ widget layer only for Windows, through iCUE. On
 macOS the 2560×720 panel arrives as a blank second display. Vardek rebuilds
 that widget layer natively for the Mac: a full-screen, touch-driven grid of
 six bundled widgets plus any Vardek-format add-on you drop in, running
-entirely on your machine. Free, macOS 13.3+, signed and notarized by Apple.
+entirely on your machine. Free, macOS 14.4+, signed and notarized by Apple.
 
 ## Local-first
 
@@ -37,7 +37,7 @@ There is one exception, and it is off unless you turn it on: a widget you give
 
 ## Requirements
 
-- macOS 13.3 (Ventura) or later
+- macOS 14.4 (Sonoma) or later
 - Apple Silicon Mac (CPU/GPU temperature sensors are Apple Silicon-only)
 - A Corsair Xeneon Edge™ over USB-C (optional — Vardek also runs on any display
   so you can try it)
@@ -54,8 +54,9 @@ Verify the download against `SHA256SUMS.txt` (attached to each release) if you l
 shasum -a 256 -c SHA256SUMS.txt
 ```
 
-## Upgrading to 1.0.28
+## Upgrading to 1.0.29
 
+<a name="upgrading-to-1028"></a>
 <a name="upgrading-to-1027"></a>
 <a name="upgrading-to-1026"></a>
 <a name="upgrading-to-1025"></a>
@@ -64,12 +65,20 @@ shasum -a 256 -c SHA256SUMS.txt
 <a name="upgrading-to-1022"></a>
 <a name="upgrading-to-1021"></a>
 <a name="upgrading-to-1020"></a>
-**Install the app.** Quit Vardek, open `Vardek-1.0.28.dmg`, and drag **Vardek**
+**Install the app.** Quit Vardek, open `Vardek-1.0.29.dmg`, and drag **Vardek**
 into **Applications**, replacing the old copy. Open Vardek.
 
-**On macOS 13.0, 13.1 or 13.2?** Update macOS first. Vardek 1.0.28 needs 13.3.
+**On a macOS older than 14.4?** Update macOS first. If you can't, keep
+[1.0.28](https://github.com/vardekapp/Vardek/releases/tag/v1.0.28), the last version for
+macOS 13.3 to 14.3.
 
-**Coming from 1.0.27?** Installing is all you need. No widget gets Mac access by
+**Everyone with saved API keys:** Vardek moves them to a new, better protected place the
+first time 1.0.29 starts. You don't need to do anything. If you later go back to an older
+version, enter your keys again there.
+
+**Coming from 1.0.28?** Installing is all you need.
+
+**Coming from 1.0.27, also new since 1.0.28:** no widget gets Mac access by
 updating. One thing changed for widgets you wrote yourself:
 
 - **Scripts reach the internet only through Vardek's proxy.** A widget that called
@@ -102,8 +111,8 @@ updating. One thing changed for widgets you wrote yourself:
   and its approval and state files only if they are ordinary files of reasonable
   size.
 
-**Coming from 1.0.24 or 1.0.25?** Installing is all you need, plus the 1.0.26,
-1.0.27 and 1.0.28 notes above.
+**Coming from 1.0.24 or 1.0.25?** Installing is all you need, plus the notes above
+for 1.0.26 to 1.0.29.
 
 **Coming from 1.0.19, 1.0.20, 1.0.21, 1.0.22 or 1.0.23?** Installing is all you
 need; your pages, settings and approvals carry over. One thing changed in 1.0.24:
@@ -309,6 +318,20 @@ No. Vardek runs full-screen on any macOS display, so you can try it before the
 Edge™ arrives. The layout is built for the panel's 2560×720 shape and reads
 best there, but nothing requires that hardware.
 </details>
+
+## What changed in 1.0.29
+
+A security release. Full notes on the
+[release page](https://github.com/vardekapp/Vardek/releases/tag/v1.0.29).
+
+- **API keys are better protected from other programs on your Mac.** They move to their
+  new place at the first start, without a password prompt.
+- **macOS 14.4 is the new minimum.** Vardek now has macOS check its background process
+  before it runs, which older versions can't do.
+- **Revoking a widget** deletes its keys more reliably, also after you move the app.
+- **Camera and microphone** are refused for every page and widget. Nothing used them.
+
+See [Upgrading to 1.0.29](#upgrading-to-1029) for what to check after installing.
 
 ## What changed in 1.0.28
 

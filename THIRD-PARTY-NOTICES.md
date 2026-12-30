@@ -14,6 +14,11 @@ https://github.com/swhitty/FlyingFox
 MIT License — Copyright (c) 2011-2024 Christopher Jeffrey
 https://github.com/markedjs/marked
 
+## AppleSiliconDDC (display brightness and power code ported from it)
+
+MIT License — Copyright (c) 2021 Istvan T.
+https://github.com/waydabber/AppleSiliconDDC
+
 ---
 
 MIT License terms (applies to the components above):
