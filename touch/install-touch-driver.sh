@@ -1,6 +1,6 @@
 #!/bin/bash
 # Install MacXeneonEdgeTouchDriver from upstream, pinned commit.
-# Idempotent: clones on first run, fetches + checks out on re-run.
+# Clones fresh on every run and replaces the previous copy.
 set -euo pipefail
 
 DRIVER_REPO="https://github.com/ajvwhite/MacXeneonEdgeTouchDriver.git"
@@ -9,25 +9,20 @@ DRIVER_ROOT="$HOME/Library/Application Support/Vardek/touch-driver"
 DRIVER_BIN="$HOME/Library/Application Support/MacXeneonEdgeTouchDriver/bin/MacXeneonEdgeTouchDriver"
 PATCH_DIR="$(cd "$(dirname "$0")" && pwd)/patches"
 
-# Clone or fetch + checkout pinned commit.
-if [[ ! -d "$DRIVER_ROOT" ]]; then
-  echo "Cloning MacXeneonEdgeTouchDriver..."
-  git clone "$DRIVER_REPO" "$DRIVER_ROOT"
-fi
+# Always a fresh clone. Reusing a folder would run the hooks and config of whatever repository
+# is in it, before the commit check below. The old copy is replaced only once the new one is good.
+mkdir -p "$(dirname "$DRIVER_ROOT")"
+FRESH="$(mktemp -d "$DRIVER_ROOT.XXXXXX")"
+trap 'rm -rf "$FRESH"' EXIT
+echo "Cloning MacXeneonEdgeTouchDriver..."
+git clone --no-checkout "$DRIVER_REPO" "$FRESH"
 
 (
-  cd "$DRIVER_ROOT"
-  # Only hit the network if the pinned commit isn't already local (re-runs at the
-  # same pin skip the fetch entirely).
-  git cat-file -e "$DRIVER_COMMIT^{commit}" 2>/dev/null || git fetch origin
+  cd "$FRESH"
   git checkout --detach "$DRIVER_COMMIT"
-  # Reset any previously applied patches and stray files (including ignored
-  # build output), then re-apply any Vardek patches on the pinned commit —
-  # idempotent across re-runs. Patches live in the Vardek repo
-  # (scripts/patches/). None are carried at this pin: upstream now re-resolves
-  # the display on touch-down and HID match, which covered the old retry patch.
-  git reset --hard "$DRIVER_COMMIT"
-  git clean -fdx
+  # Vardek patches, if any, live in the Vardek repo (scripts/patches/). None are
+  # carried at this pin: upstream now re-resolves the display on touch-down and
+  # HID match, which covered the old retry patch.
   # Refuse to build anything but the audited commit.
   [[ "$(git rev-parse HEAD)" == "$DRIVER_COMMIT" ]] || { echo "error: touch driver is not at the pinned commit" >&2; exit 1; }
   for patch in "$PATCH_DIR"/*.patch; do
@@ -36,6 +31,8 @@ fi
     git apply "$patch"
   done
 )
+rm -rf "$DRIVER_ROOT"
+mv "$FRESH" "$DRIVER_ROOT"
 
 # Run upstream installer.
 echo "Running upstream installer..."
