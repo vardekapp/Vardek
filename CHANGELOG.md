@@ -28,6 +28,17 @@ bundled widgets already follow all of these rules.
 
 Add-ons already on your pages keep their place and settings.
 
+## 1.0.31
+
+A reliability release. Full notes on the
+[release page](https://github.com/vardekapp/Vardek/releases/tag/v1.0.31).
+
+- **Widgets keep loading while macOS waits for you to unlock the Keychain.** Before, saving
+  a key at that moment could stop every widget and Settings.
+- **Revoking a widget or turning Mac access off counts at once,** even while another change
+  is waiting.
+- **Settings shows the real state** after a change that failed or took too long.
+
 ## 1.0.30
 
 A security release. Full notes on the
