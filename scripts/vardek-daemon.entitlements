@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTD/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <!-- Macro Pad "AppleScript" actions run /usr/bin/osascript from EdgeDaemon.
+         Under the hardened runtime, sending Apple Events to other apps requires
+         this entitlement; without it macOS blocks them outright. Paired with the
+         NSAppleEventsUsageDescription string in the app Info.plist (make-app.sh)
+         and per-app Automation consent in System Settings > Privacy.
+         (Now Playing, its original user, was removed in 1.0.22.) -->
+    <key>com.apple.security.automation.apple-events</key>
+    <true/>
+</dict>
+</plist>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <!-- Launch constraint on EdgeDaemon's PARENT (codesign -launch-constraint-parent).
+         The kernel checks it when the daemon is spawned and kills the daemon unless the
+         process spawning it is Vardek (ADR 0004).
+         Must match VardekCodeIdentity (ReleaseScriptTests). Keep both keys at the top
+         level: a wrapper dictionary changes the meaning and locks Vardek itself out. -->
+    <key>signing-identifier</key>
+    <string>com.vardek.app</string>
+    <key>team-identifier</key>
+    <string>MK87JP6GTY</string>
+</dict>
+</plist>

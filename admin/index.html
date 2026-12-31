@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vardek Admin</title>
+<style>
+  /* HIG Documentation Register. Flat, content-first, one accent. Dark default; [data-theme="light"] overrides. */
+  :root {
+    --bg: #1c1c1e; --bg-elevated: #232326;
+    --hairline: rgba(255,255,255,.12);
+    --text: #f5f5f7; --text-mid: rgba(245,245,247,.68); --text-dim: rgba(245,245,247,.46);
+    --accent: #0A84FF;
+    --field-bg: rgba(255,255,255,.06); --field-border: rgba(255,255,255,.18); --track-bg: rgba(255,255,255,.16);
+    --gauge-core: var(--bg); --empty-cell: rgba(255,255,255,.06); --spark-bar: rgba(10,132,255,.55);
+    --row-hover: rgba(255,255,255,.05);
+    --sel-row: rgba(10,132,255,.18);
+    --field: var(--field-bg);
+    /* legacy aliases — kept so widget-list JS (inline var(--row-alt) etc.) repaints correctly */
+    --card-bg: var(--bg-elevated); --card-border: var(--hairline);
+    --row-line: var(--hairline); --row-alt: var(--field-bg);
+    --btn-bg: var(--field-bg); --btn-border: var(--field-border);
+    --nav-active-bg: var(--accent);
+  }
+  [data-theme="light"] {
+    --bg: #F5F5F7; --bg-elevated: #FFFFFF;
+    --hairline: rgba(0,0,0,.18);
+    --text: #1D1D1F; --text-mid: #6E6E73; --text-dim: #86868B;
+    --accent: #0071E3;
+    /* Apple's darker text-safe semantic variants — the light fills fail contrast as text */
+    --ok: #248A3D; --warn: #8F6F00; --err: #D70015;
+    --field-bg: rgba(0,0,0,.05); --field-border: rgba(0,0,0,.26); --track-bg: rgba(0,0,0,.12);
+    --gauge-core: var(--bg); --empty-cell: rgba(0,0,0,.05); --spark-bar: rgba(0,113,227,.5);
+    --row-hover: rgba(0,0,0,.035);
+    --sel-row: rgba(0,113,227,.1);
+    --field: var(--field-bg);
+  }
+  /* fixed semantics (dark; the light theme overrides ok/warn/err with Apple's
+     darker text-safe variants above) */
+  :root { --ok: #30D158; --warn: #FFD60A; --purple: #BF5AF2; --err: #FF453A; --blue: #0A84FF; --cyan: #0A84FF; }
+
+  * { box-sizing: border-box; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .toggle input:focus-visible + .slider { outline: 2px solid var(--accent); outline-offset: 2px; }
+  body { margin: 0; min-height: 100vh; background: var(--bg);
+         transition: background .3s; color: var(--text);
+         font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif; }
+  .mono { font-family: ui-monospace, "SF Mono", monospace; }
+
+  /* Top bar: brand + section tabs + live status, replaces the old glass sidebar */
+  .topbar { position: sticky; top: 0; z-index: 10; background: var(--bg);
+            border-bottom: 1px solid var(--hairline); }
+  .topbar-inner { max-width: 760px; margin: 0 auto; padding: 0 24px;
+                  display: flex; align-items: center; gap: 28px; height: 56px; }
+  .brand { font-size: 15px; font-weight: 600; flex-shrink: 0; }
+  .brand-sub { font-size: 15px; font-weight: 400; color: var(--text-dim); margin-left: 5px; }
+  .nav { display: flex; gap: 4px; flex: 1; }
+  .nav-item { display: inline-flex; align-items: center; padding: 6px 2px; margin-right: 22px;
+              font-size: 13px; font-weight: 500; color: var(--text-mid); text-decoration: none;
+              cursor: pointer; border-bottom: 2px solid transparent; }
+  .nav-item:hover { color: var(--text); }
+  .nav-item.active { color: var(--text); font-weight: 600; border-bottom-color: var(--accent); }
+  .topbar-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+  .live-row { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--ok);
+              background: var(--bg-elevated); border: 1px solid var(--hairline); border-radius: 8px;
+              padding: 5px 10px; }
+  .live-row .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ok); }
+  .live-row.reconnecting { color: var(--warn); }
+  .live-row.reconnecting .dot { background: var(--warn); }
+  .theme-btn { width: 28px; height: 28px; border-radius: 8px; padding: 0; font-size: 13px;
+               background: var(--bg-elevated); border: 1px solid var(--hairline);
+               display: flex; align-items: center; justify-content: center; }
+
+  /* Content: a documentation column, not a dashboard */
+  .content { max-width: 760px; margin: 0 auto; padding: 40px 24px 90px; }
+  .page-title { font-size: 30px; font-weight: 700; margin: 0 0 8px; letter-spacing: -.01em; }
+  .section-label { font-size: 19px; font-weight: 600; color: var(--text);
+                   margin: 34px 0 4px 0; }
+  .section-label:first-of-type { margin-top: 26px; }
+  .card { background: none; border: none; border-top: 1px solid var(--hairline);
+          padding: 14px 0; margin-bottom: 4px; }
+  [data-tab] { display: none; }
+  [data-tab].tab-active { display: block; }
+
+  /* Buttons / inputs */
+  button, .pill-btn { background: var(--field-bg); color: var(--text); border: 1px solid var(--field-border);
+           border-radius: 6px; padding: 5px 12px; cursor: pointer; font-size: 12px; }
+  button:hover { border-color: var(--accent); color: var(--accent); }
+  button.active { border-color: var(--accent); color: var(--accent); }
+  input[type="text"], input[type="number"], input[type="time"], select {
+    background: var(--field-bg); color: var(--text); border: 1px solid var(--field-border);
+    border-radius: 6px; padding: 3px 8px; font-size: 12px; font-family: inherit; }
+  input[type="range"] { cursor: pointer; accent-color: var(--accent); }
+  a { color: var(--accent); }
+  h2, h3 { font-weight: 600; }
+  h2 { font-size: 14px; margin: 0 0 10px; }
+  h3 { font-size: 13px; color: var(--text-mid); margin: 14px 0 6px; }
+  .sub { font-size: 12px; color: var(--text-dim); font-weight: 400; letter-spacing: 0; }
+  .error { color: var(--err); margin: 6px 0; }
+  table { border-collapse: collapse; }
+  td { padding: 3px 18px 3px 0; font-size: 13px; }
+  td:first-child { color: var(--text-mid); }
+  details summary { cursor: pointer; color: var(--text-mid); font-size: 12px; }
+  pre { background: var(--field-bg); border: 1px solid var(--hairline); padding: 12px; border-radius: 8px;
+        overflow: auto; font-size: 11px; max-height: 360px; font-family: ui-monospace, "SF Mono", monospace; }
+
+  /* Daemon kv grid */
+  .kv-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px 18px; }
+  .kv .k { font-size: 11px; color: var(--text-dim); }
+  .kv .v { font-family: ui-monospace, "SF Mono", monospace; font-size: 14px; margin-top: 2px;
+           overflow-wrap: anywhere; }
+
+  /* Sensor gauges */
+  .gauge-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+  .duo-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .gauge { text-align: center; }
+  .ring { width: 74px; height: 74px; border-radius: 50%; margin: 0 auto; position: relative;
+          background: var(--track-bg); display: flex; align-items: center; justify-content: center; }
+  .ring::before { content: ""; position: absolute; inset: 8px; border-radius: 50%; background: var(--gauge-core); }
+  .ring span { position: relative; font-family: ui-monospace, "SF Mono", monospace;
+               font-size: 14px; font-weight: 600; }
+  .glabel { margin-top: 10px; font-size: 12px; color: var(--text-mid); }
+  .big { font-family: ui-monospace, "SF Mono", monospace; font-size: 17px; font-weight: 600; margin: 8px 0 10px; }
+  .bar { height: 5px; background: var(--track-bg); border-radius: 3px; overflow: hidden; }
+  .bar div { height: 100%; background: var(--accent); width: 100%;
+             transform: scaleX(0); transform-origin: left; transition: transform .3s; }
+  .net-arrow-dn { color: var(--accent); }
+  .net-arrow-up { color: var(--ok); }
+  #s-spark { display: flex; align-items: flex-end; gap: 2px; height: 28px; margin-top: 10px; }
+  #s-spark div { width: 8px; border-radius: 2px; background: var(--spark-bar); }
+
+  /* Widgets: page-map editor + library + details */
+  .interval-row { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+  .interval-row label { font-size: 12px; color: var(--text-mid); }
+  #w-interval { width: 54px; text-align: center; }
+  #w-hero { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 4px; }
+  .hero-page .hp-title { font-size: 12px; font-weight: 600; color: var(--text-mid); margin-bottom: 6px; }
+  .hero-page.new-page .hp-title { color: var(--text-dim); }
+  .hero-grid { display: grid; gap: 3px; }
+  .hero-grid .cell { background: var(--empty-cell); border-radius: 5px; min-height: 34px; }
+  .hero-page.new-page .hero-grid { outline: 1px dashed var(--btn-border); outline-offset: 2px;
+                                   border-radius: 5px; }
+  .hero-grid .cell.place-ok { background: var(--sel-row); cursor: pointer; }
+  .hero-grid .cell.drop-ok { background: var(--accent); }
+  .hero-grid .cell.drop-bad { background: var(--err); }
+  .hero-grid .tile { border-radius: 5px; display: flex; align-items: center; justify-content: center;
+                     font-size: 15px; cursor: grab; overflow: hidden; border: 2px solid transparent;
+                     padding: 0; touch-action: none; }
+  .hero-grid .tile.disabled { background: var(--row-alt); }
+  .hero-grid .tile.selected { border-color: var(--accent); }
+  .hero-grid .tile.dragging { opacity: .45; cursor: grabbing; }
+  .hero-grid .tile:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  #w-map-hint { margin: 0 0 6px 2px; }
+  #w-map-status { min-height: 16px; font-size: 11px; color: var(--text-mid); margin: 0 0 10px 2px;
+                  font-family: ui-monospace, "SF Mono", monospace; }
+  #w-map-status.bad { color: var(--err); }
+  .size-chips { display: flex; gap: 6px; margin-top: 8px; align-items: center; }
+  .size-chips .sub { margin-right: 2px; }
+  .size-chips button { font-family: ui-monospace, "SF Mono", monospace; padding: 3px 10px; }
+  .size-chips button[disabled] { opacity: .4; cursor: not-allowed; }
+  .drag-ghost { position: fixed; z-index: 50; pointer-events: none; width: 30px; height: 30px;
+                border-radius: 8px; display: flex; align-items: center; justify-content: center;
+                font-size: 15px; opacity: .9; }
+  .inst-row.selected { background: var(--sel-row); border-radius: 8px; }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden;
+                     clip: rect(0 0 0 0); white-space: nowrap; }
+  #w-md { display: grid; grid-template-columns: 300px 1fr; gap: 18px; align-items: start; }
+  .lib-tools { display: flex; gap: 6px; align-items: center; padding: 4px 4px 8px;
+               border-bottom: 1px solid var(--row-line); margin-bottom: 4px; }
+  .lib-tools input[type="search"] { flex: 1; min-width: 0; background: var(--btn-bg);
+               color: var(--text); border: 1px solid var(--btn-border); border-radius: 8px;
+               padding: 3px 8px; font-size: 12px; font-family: inherit; }
+  #w-list { display: flex; flex-direction: column; max-height: 420px; overflow-y: auto; }
+  /* Details stays in view while the long library column scrolls the page. */
+  #w-md > div:last-child { position: sticky; top: 16px; }
+  .w-nomatch { color: var(--text-dim); font-size: 12px; padding: 12px; text-align: center; }
+  .w-li { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px;
+          cursor: pointer; background: none; color: var(--text); width: 100%; text-align: left;
+          font-size: 13px; border: none; border-bottom: 1px solid var(--row-line); }
+  .w-li:last-child { border-bottom: none; }
+  .w-li:hover { background: rgba(128,128,128,.12); }
+  .w-li.selected { background: var(--sel-row); }
+  .icon-tile { border-radius: 8px; display: inline-flex; align-items: center; justify-content: center;
+               flex-shrink: 0; }
+  .w-li .icon-tile { width: 28px; height: 28px; font-size: 14px; }
+  .w-li .li-name { flex: 1; font-size: 13px; font-weight: 500; min-width: 0; overflow: hidden;
+                   text-overflow: ellipsis; white-space: nowrap; }
+  .w-li .li-meta { font-size: 11px; color: var(--text-dim); }
+  .w-li .li-count { font-size: 11px; font-family: ui-monospace, "SF Mono", monospace; color: var(--ok); }
+  .w-li .li-count.off { color: var(--text-dim); }
+  #w-detail .w-card-head { display: flex; align-items: center; gap: 12px; }
+  #w-detail .w-icon { width: 38px; height: 38px; border-radius: 10px; font-size: 18px; }
+  .w-title { flex: 1; min-width: 0; }
+  .w-name { font-weight: 600; font-size: 14px; }
+  .w-badges { margin-top: 3px; display: flex; gap: 6px; }
+  .w-badge { font-size: 11px; font-family: ui-monospace, "SF Mono", monospace; color: var(--text-dim); }
+  .w-desc { margin-top: 10px; font-size: 12px; color: var(--text-mid); }
+  .w-empty { color: var(--text-dim); font-size: 13px; padding: 24px; text-align: center; }
+  .w-card-body { margin-top: 12px; border-top: 1px solid var(--row-line); padding-top: 12px; }
+  .inst-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 8px 0; }
+  .inst-row .slot-desc, .inst-row .page-label { color: var(--text-dim); font-size: 12px;
+                                                 font-family: ui-monospace, "SF Mono", monospace; }
+  .inst-row input[type="number"] { width: 44px; }
+  .w-addmore { margin-top: 10px; background: none; border: none; color: var(--accent); padding: 4px 0;
+               cursor: pointer; font-size: 13px; }
+  .settings { margin: 6px 0 10px; }
+  .settings label { display: block; font-size: 12px; color: var(--text-mid); margin: 6px 0 2px; }
+  .settings input[type="text"], .settings input[type="number"], .settings select { width: 100%; box-sizing: border-box; }
+  /* Boolean fields: checkbox before its label, two-up instead of one long
+     stacked list — a widget with a dozen toggles (e.g. a pollutant picker)
+     reads as a scannable table instead of a scroll. */
+  .settings .bool-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+                          gap: 4px 16px; margin: 6px 0 10px; }
+  .settings .bool-row { display: flex; align-items: center; gap: 6px; margin: 0; }
+  .settings .bool-row input[type="checkbox"] { margin: 0; flex: 0 0 auto; }
+  .settings .bool-row label { display: inline; margin: 0; font-size: 12px; color: var(--text-mid); }
+  .btn-danger { color: var(--err); }
+
+  /* Macro Pad action picker (Widgets tab) */
+  .act-list { display: flex; flex-direction: column; gap: 4px; margin: 4px 0 8px; }
+  .act-chip { display: flex; align-items: center; gap: 8px; padding: 6px 8px;
+              border: 1px solid var(--row-line); border-radius: 8px; background: var(--field); }
+  .act-chip input[type="checkbox"] { flex-shrink: 0; }
+  .act-chip .act-icon { flex-shrink: 0; width: 18px; text-align: center; }
+  .act-chip .act-label { flex: 1; background: none; border: none; padding: 2px 0;
+                          color: var(--text); font-size: 13px; text-align: left; cursor: pointer; }
+  .act-chip .act-label:hover { color: var(--accent); }
+  .act-chip.missing { border-color: var(--warn); }
+  .act-chip.missing .act-label { color: var(--warn); }
+  .act-chip .act-remove { flex-shrink: 0; background: none; border: none; color: var(--text-dim);
+                           cursor: pointer; font-size: 13px; padding: 2px 4px; }
+  .act-chip .act-remove:hover { color: var(--err); }
+  .act-editor { margin: 8px 0; padding: 10px; border: 1px solid var(--card-border);
+                border-radius: 8px; background: var(--card-bg); }
+  .act-editor label { display: block; font-size: 12px; color: var(--text-mid); margin: 6px 0 2px; }
+  .act-editor input[type="text"], .act-editor select { width: 100%; box-sizing: border-box; }
+  .act-editor .act-editor-row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 10px; }
+
+  /* System */
+  .sys-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; }
+  #sys-displays label { display: flex; align-items: center; gap: 8px; margin: 8px 0;
+                        font-size: 13px; cursor: pointer; color: var(--text-mid); }
+  #sys-displays input[type="radio"] { appearance: none; -webkit-appearance: none;
+    width: 15px; height: 15px; margin: 0; border: 1.5px solid var(--btn-border); border-radius: 50%;
+    flex-shrink: 0; cursor: pointer; }
+  #sys-displays input[type="radio"]:checked { border-color: var(--accent);
+    background: var(--accent); box-shadow: inset 0 0 0 3px var(--bg); }
+  .status-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+                background: var(--text-dim); margin-right: 6px; }
+  .status-dot.ok { background: var(--ok); }
+  .status-dot.warn { background: var(--warn); }
+
+  /* Confirm dialog + undo toast */
+  dialog.glass { background: var(--bg-elevated); color: var(--text); border: 1px solid var(--hairline);
+                 border-radius: 10px; padding: 18px; width: 340px; }
+  dialog.glass::backdrop { background: rgba(0,0,0,.35); }
+  dialog.glass h2 { margin: 0 0 8px; }
+  dialog.glass p { margin: 0 0 14px; font-size: 13px; color: var(--text-mid); white-space: pre-line; overflow-wrap: anywhere; }
+  dialog.glass input[type="text"] { width: 100%; padding: 5px 8px; margin-bottom: 6px; }
+  dialog.glass .dlg-warn { font-size: 11px; color: var(--warn); min-height: 14px; margin: 0 0 10px; }
+  dialog.glass .dlg-row { display: flex; gap: 8px; justify-content: flex-end; }
+  .btn-danger-solid { background: var(--err); border-color: transparent; color: #fff; }
+  .btn-primary { background: var(--accent); border-color: transparent; color: #fff; }
+  #undo-toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+                display: flex; gap: 10px; align-items: center; background: var(--bg-elevated);
+                border: 1px solid var(--hairline); border-radius: 10px; padding: 8px 14px;
+                font-size: 12px; z-index: 40; }
+  #undo-toast[hidden] { display: none; }
+  #undo-btn { color: var(--accent); }
+
+  /* iOS toggle */
+  .toggle { position: relative; display: inline-flex; width: 38px; height: 22px; flex-shrink: 0; }
+  .toggle input { opacity: 0; width: 0; height: 0; margin: 0; }
+  .toggle .slider { position: absolute; inset: 0; background: var(--track-bg); border-radius: 11px;
+                    cursor: pointer; transition: background .2s; }
+  .toggle .slider:before { content: ""; position: absolute; height: 18px; width: 18px;
+                            left: 2px; top: 2px; background: #fff; border-radius: 50%;
+                            transition: transform .2s; box-shadow: 0 1px 2px rgba(0,0,0,.3); }
+  .toggle input:checked + .slider { background: var(--ok); }
+  .toggle input:checked + .slider:before { transform: translateX(16px); }
+</style>
+<script src="/admin/theme.js"></script>
+</head>
+<body>
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">Vardek<span class="brand-sub">Admin</span></div>
+    <nav class="nav">
+      <a class="nav-item" href="#status">Status</a>
+      <a class="nav-item" href="#widgets">Widgets</a>
+      <a class="nav-item" href="#system">System</a>
+    </nav>
+    <div class="topbar-right">
+      <div class="live-row reconnecting" id="ws-state" role="status"><span class="dot" aria-hidden="true"></span><span id="ws-text">connecting…</span></div>
+      <button class="theme-btn" id="theme-toggle" title="Toggle light / dark" aria-label="Toggle light or dark theme"><span id="theme-tile" aria-hidden="true">☀️</span></button>
+    </div>
+  </div>
+</div>
+<div class="content">
+
+<div data-tab="status">
+  <div class="page-title">Status</div>
+  <div class="section-label">Daemon</div>
+  <div class="card">
+    <div id="status-table" class="kv-grid"><div class="kv"><div class="k">loading…</div></div></div>
+  </div>
+  <div class="section-label">Sensors</div>
+  <div class="gauge-row">
+    <div class="card gauge">
+      <div class="ring" id="ring-cpu"><span id="s-cpu">—</span></div>
+      <div class="glabel">CPU load</div>
+    </div>
+    <div class="card gauge">
+      <div class="ring" id="ring-cpu-t"><span id="s-cpu-t">—</span></div>
+      <div class="glabel">CPU temp</div>
+    </div>
+    <div class="card gauge">
+      <div class="ring" id="ring-gpu-t"><span id="s-gpu-t">—</span></div>
+      <div class="glabel">GPU temp</div>
+    </div>
+  </div>
+  <div class="duo-row">
+    <div class="card">
+      <div class="glabel">Memory</div>
+      <div class="big" id="s-mem">—</div>
+      <div class="bar"><div id="mem-bar"></div></div>
+    </div>
+    <div class="card">
+      <div class="glabel">Network</div>
+      <div class="big" id="s-net">—</div>
+      <div id="s-spark"></div>
+    </div>
+  </div>
+  <div class="card">
+    <details>
+      <summary>View config (read-only)</summary>
+      <pre id="config">loading…</pre>
+    </details>
+  </div>
+</div>
+
+<div data-tab="widgets">
+  <div class="page-title">Widgets</div>
+  <div id="w-error" class="error" role="alert" hidden></div>
+  <div class="section-label">Layout</div>
+  <div class="card">
+    <div id="w-hero"></div>
+    <div class="sub" id="w-map-hint">Drag a tile (or a library widget) onto the map to move it.
+      Arrow keys move the selected tile · Enter places · Esc cancels.</div>
+    <div id="w-map-status" role="status"></div>
+    <div id="w-live" class="visually-hidden" aria-live="polite"></div>
+    <div class="interval-row">
+      <label for="w-interval">Rotate every</label>
+      <input type="number" id="w-interval" min="0" placeholder="—"><span class="sub">sec · 0 = off</span>
+      <span style="flex:1"></span>
+      <label for="p-select">Profile</label>
+      <select id="p-select"></select>
+      <button id="p-save">Save current…</button>
+      <button id="p-delete" hidden>Delete</button>
+    </div>
+    <div id="w-scan-errors"></div>
+  </div>
+  <div id="w-md">
+    <div>
+      <div class="section-label">Library</div>
+      <div class="card" style="padding:6px 8px">
+        <div class="lib-tools">
+          <input type="search" id="w-filter" placeholder="Filter widgets…" aria-label="Filter widgets">
+          <button id="w-rescan" title="Re-scan the widget folders">Rescan</button>
+          <button id="w-reveal" title="Open the user widgets folder in Finder">Open folder</button>
+        </div>
+        <div id="w-list"></div>
+      </div>
+    </div>
+    <div>
+      <div class="section-label">Details</div>
+      <div class="card"><div id="w-detail"></div></div>
+    </div>
+  </div>
+</div>
+
+<div data-tab="system">
+  <div class="page-title">System</div>
+  <div id="sys-error" class="error" role="alert" hidden></div>
+  <div class="section-label">Target display</div>
+  <div class="card">
+    <div class="sub">Applies when the shell launches.</div>
+    <div id="sys-displays">loading…</div>
+    <div class="sub" id="sys-display-note" role="status" hidden
+         style="color:var(--warn);margin-top:8px">Saved — takes effect the next time the shell launches.</div>
+  </div>
+  <div class="sys-grid">
+    <div>
+      <div class="section-label">Auto-brightness <span class="sub" id="bri-status">checking…</span></div>
+      <div class="card">
+        <div class="sub">dims the Edge panel over DDC on a day/night schedule</div>
+        <label for="bri-day" style="display:block;margin:10px 0 2px;font-size:12px;color:var(--text-mid)">
+          Day level <span id="bri-day-val" class="mono">80</span></label>
+        <input type="range" id="bri-day" min="0" max="100" value="80" style="width:200px">
+        <label for="bri-night" style="display:block;margin:10px 0 2px;font-size:12px;color:var(--text-mid)">
+          Night level <span id="bri-night-val" class="mono">25</span></label>
+        <input type="range" id="bri-night" min="0" max="100" value="25" style="width:200px">
+        <div style="display:flex;gap:14px;margin-top:10px">
+          <div><label for="bri-day-start" style="display:block;font-size:12px;color:var(--text-mid)">Day starts</label>
+            <input type="time" id="bri-day-start" value="07:30"></div>
+          <div><label for="bri-night-start" style="display:block;font-size:12px;color:var(--text-mid)">Night starts</label>
+            <input type="time" id="bri-night-start" value="22:00"></div>
+        </div>
+        <div style="margin-top:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <label for="bri-manual" style="font-size:12px;color:var(--text-mid)">Set now</label>
+          <input type="range" id="bri-manual" min="0" max="100" value="90" style="width:120px">
+          <span id="bri-manual-val" class="mono">90</span>
+          <button id="bri-enable">Enable schedule</button>
+          <button id="bri-disable" hidden>Turn off</button>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="section-label">Background</div>
+      <div class="card">
+        <div class="sub">wallpaper behind the dashboard grid</div>
+        <label for="bg-color" style="display:block;margin:10px 0 4px;font-size:12px;color:var(--text-mid)">Color</label>
+        <input type="color" id="bg-color" value="#0b0e14">
+        <label for="bg-image" style="display:block;margin:10px 0 4px;font-size:12px;color:var(--text-mid)">
+          Image filename <span class="sub">(png/jpg/webp; empty = none)</span></label>
+        <input type="text" id="bg-image" placeholder="wallpaper.png" style="width:200px">
+        <div style="margin-top:10px"><button id="bg-reveal">Open background folder</button></div>
+      </div>
+    </div>
+    <div>
+      <div class="section-label">Touch</div>
+      <div class="card">
+        <h3>Touch driver</h3>
+        <div id="sys-touch">checking…</div>
+        <div class="sub">Driver: <a href="https://github.com/ajvwhite/MacXeneonEdgeTouchDriver"
+             target="_blank" rel="noopener">MacXeneonEdgeTouchDriver</a></div>
+      </div>
+    </div>
+    <div>
+      <div class="section-label">Panel power <span class="sub" id="pwr-status">checking…</span></div>
+      <div class="card">
+        <div class="sub">re-wakes the Edge panel over DDC if it's been powered off externally</div>
+        <div style="margin-top:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <button id="pwr-on">Power on panel</button>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="section-label">Software update <span class="sub" id="upd-status"></span></div>
+      <div class="card">
+        <div class="sub">manual check only — Vardek never checks or installs updates on its own</div>
+        <div style="margin-top:10px"><button id="upd-check">Check for Updates</button></div>
+        <div id="upd-result" hidden style="margin-top:12px">
+          <div id="upd-version" style="font-weight:600"></div>
+          <pre id="upd-notes" class="sub mono"
+               style="white-space:pre-wrap;margin:8px 0;max-height:160px;overflow-y:auto"></pre>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <a id="upd-install" target="_self" rel="noopener noreferrer">Open release page</a>
+            <button id="upd-ignore">Ignore</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<dialog class="glass" id="dlg" aria-labelledby="dlg-title" aria-describedby="dlg-body">
+  <h2 id="dlg-title"></h2>
+  <p id="dlg-body"></p>
+  <input type="text" id="dlg-input" hidden aria-label="Name">
+  <div class="dlg-warn" id="dlg-warn" hidden></div>
+  <div class="dlg-row">
+    <button id="dlg-cancel" autofocus>Cancel</button>
+    <button id="dlg-confirm">Confirm</button>
+  </div>
+</dialog>
+<div id="undo-toast" role="status" aria-live="polite" hidden>
+  <span id="undo-text"></span>
+  <button id="undo-btn">Undo</button>
+</div>
+
+<script src="/admin/dialogs.js"></script>
+<script src="/admin/tab-channels.js"></script>
+<script src="/admin/update-state.js"></script>
+<script src="/admin/config-edits.js"></script>
+<script src="/admin/core.js"></script>
+<script src="/admin/session-reducer.js"></script>
+<script src="/admin/widget-icons.js"></script>
+<script src="/admin/mac-access.js"></script>
+<script src="/admin/widgets.js"></script>
+<script src="/admin/system.js"></script>
+</body>
+</html>

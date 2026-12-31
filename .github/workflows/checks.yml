@@ -1,0 +1,39 @@
+name: checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: macos-15
+    steps:
+      # Actions are pinned to full commit SHAs.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      # Swift Testing ships inside Xcode; the Command Line Tools alone are not enough.
+      - name: Select Xcode
+        run: sudo xcode-select -s /Applications/Xcode.app
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22'
+
+      - name: JS tests
+        run: node --test dashboard/src/*.test.js admin/*.test.js
+
+      # --no-parallel: the suite is not stable in parallel on the runner.
+      # Tests that need a real WebKit window are skipped here.
+      - name: Swift tests
+        run: make test TEST_ARGS=--no-parallel

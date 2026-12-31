@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <!-- Launch constraint on LegacyKeyReader's PARENT. The reader prints API keys that
+         1.0.28 and earlier stored, so the kernel lets only the current daemon start it.
+         Must match VardekCodeIdentity (ReleaseScriptTests). Keep both keys at the top
+         level, as in vardek-daemon-parent.plist. -->
+    <key>signing-identifier</key>
+    <string>com.vardek.daemon</string>
+    <key>team-identifier</key>
+    <string>MK87JP6GTY</string>
+</dict>
+</plist>

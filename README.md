@@ -73,6 +73,9 @@ The same page lists what changed in each version.
 - [Troubleshooting](docs/troubleshooting.md) — common fixes.
 - [Widget authoring guide](https://vardek.app/widgets/authoring/) — build your own widget.
 - [Changelog](CHANGELOG.md) — what changed in each version, and what to do after an update.
+- [Building Vardek](docs/BUILDING.md) — build, test and change the app.
+- [Contributing](CONTRIBUTING.md) — pull requests are welcome.
+- [Security](SECURITY.md) — report a problem privately.
 - **In-app Help** (Vardek menu → Help, or ⌘?) — per-widget help pages, kept in sync with each widget's current behavior.
 
 ## Widgets
@@ -198,9 +201,18 @@ the folder into the widgets folder, rescan, approve once in Admin — see the
 <summary><strong>How much does Vardek cost?</strong></summary>
 <br>
 
-Nothing. Vardek is free, closed source, and distributed as a signed and
-notarized DMG through GitHub Releases. No paid tier, no subscription, no
-account.
+Nothing. Vardek is free, and distributed as a signed and notarized DMG through
+GitHub Releases. No paid tier, no subscription, no account.
+</details>
+
+<details>
+<summary><strong>Is Vardek open source?</strong></summary>
+<br>
+
+The app is: its source is in this repository under the Apache License 2.0. The six
+widgets that come with the app are not. You can build the app yourself, change it and
+share your version, as long as you credit Vardek and give yours its own name. See
+[License](#license) and [Building Vardek](docs/BUILDING.md).
 </details>
 
 <details>
@@ -226,11 +238,16 @@ off unless you turn it on. Full details at
 
 ## License
 
-Vardek is proprietary and **not open source** — the source that builds these
-releases isn't published. What that license *doesn't* do: no telemetry, no
-account, no DRM or anti-tamper clause, free forever. Binary builds are free to
-use under the End User License Agreement bundled with the app. See
-[`LICENSE`](LICENSE) and [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md).
+The Vardek app, created by Jorge Laurel, is open source under the
+[Apache License 2.0](LICENSE). If you share a copy or your own version, keep
+[`NOTICE`](NOTICE), which credits Jorge Laurel and the original app. The license gives
+no right to use the Vardek name, logo or icon for another product, so give your version its
+own. Third-party parts are listed in [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md).
+
+**Not included:** the widgets that come with the released app (Calendar, Clock, Sensor
+Gauge, Macro Pad, System Sensors, Weather). They are Jorge Laurel's own work, all rights
+reserved. You may use them for free as part of the released app. The add-ons in
+[vardek-widgets](https://github.com/vardekapp/vardek-widgets) are under the MIT license.
 
 "Corsair" and "Xeneon" are trademarks of their respective owner; Vardek
 references them only for hardware compatibility and is not affiliated with or

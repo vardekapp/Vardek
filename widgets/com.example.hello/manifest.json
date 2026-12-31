@@ -1,0 +1,11 @@
+{
+  "id": "com.example.hello",
+  "name": "Hello",
+  "version": "1.0.0",
+  "entry": "index.html",
+  "subscriptions": ["sensors"],
+  "sizes": [ { "cols": 2, "rows": 1 }, { "cols": 2, "rows": 2 } ],
+  "settingsSchema": {
+    "greeting": { "type": "string", "label": "Greeting", "default": "Hello from Vardek" }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "originHash" : "ad111c825e5abc0b3046de25ccfe19963e56021a6ed7ae4734183d2430e9b60a",
+  "pins" : [
+    {
+      "identity" : "flyingfox",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/swhitty/FlyingFox.git",
+      "state" : {
+        "revision" : "de38230104cf63ef4843cb569ba11c13f8165685",
+        "version" : "0.26.2"
+      }
+    }
+  ],
+  "version" : 3
+}

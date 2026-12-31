@@ -1,0 +1,22 @@
+html, body { margin: 0; height: 100%; overflow: hidden;
+             background: #0b0e14; color: #e6e9ef;
+             font-family: -apple-system, "Helvetica Neue", sans-serif; }
+#grid { display: grid; height: 100%; box-sizing: border-box; }
+.widget-cell { position: relative; background: #11151f; border-radius: 10px; overflow: hidden; }
+.widget-cell > iframe { position: absolute; inset: 0; width: 100%; height: 100%;
+                        border: 0; background: transparent; }
+#boot { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+        font-size: 22px; color: #565f89; background: #0b0e14; }
+#overlay { position: fixed; right: 10px; bottom: 10px; max-width: 40%;
+           background: rgba(24, 16, 16, .92); border: 1px solid #f7768e; border-radius: 8px;
+           padding: 8px 12px; font-size: 12px; color: #f7768e; z-index: 10; }
+#overlay div { margin: 2px 0; }
+/* ponytail: display:none has ~1 s hidden-timer stale ceiling in WKWebView;
+   swap to visibility:hidden if widgets need timers to run at full rate while off-page */
+.off-page { display: none; }
+#pager { position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%);
+         display: flex; gap: 6px; align-items: center; z-index: 20; cursor: pointer;
+         padding: 6px 10px; background: rgba(11,14,20,.7); border-radius: 20px; }
+.pager-dot { width: 8px; height: 8px; border-radius: 50%; background: #565f89;
+             pointer-events: none; transition: background .15s; }
+.pager-dot.current { background: #c0caf5; }

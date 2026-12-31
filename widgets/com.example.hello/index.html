@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: transparent;
+               color: #e6e9ef; font-family: -apple-system, sans-serif; }
+  body { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  #greeting { font-size: clamp(18px, 7vw, 56px); }
+  #cpu { font-size: clamp(12px, 4vw, 32px); color: #8089a6; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<div id="greeting"></div>
+<div id="cpu">CPU —</div>
+<script>
+  // Vardek adds the `Vardek` object to every widget. Listen for `vardek:ready`: it fires at the
+  // start and again each time a setting changes.
+  document.addEventListener("vardek:ready", () => {
+    document.getElementById("greeting").textContent = Vardek.settings.greeting || "Hello from Vardek";
+  });
+  // One reading a second. Any reading can be null on a Mac that does not supply it.
+  Vardek.subscribe("sensors", ({ cpu }) => {
+    document.getElementById("cpu").textContent =
+      "CPU " + (cpu.loadPercent == null ? "—" : Math.round(cpu.loadPercent) + "%");
+  });
+</script>
+</body>
+</html>

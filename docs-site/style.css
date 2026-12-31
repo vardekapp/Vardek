@@ -1,0 +1,72 @@
+/* Vardek knowledge base — palette mirrors admin/index.html glass UI. */
+:root {
+  --app-bg: radial-gradient(120% 120% at 15% 0%, #2B3555 0%, #171B2C 45%, #101321 100%);
+  --sidebar-bg: rgba(255,255,255,.05); --hairline: rgba(255,255,255,.1);
+  --card-bg: rgba(255,255,255,.08); --card-border: rgba(255,255,255,.13);
+  --text: #FFFFFF; --text-mid: rgba(255,255,255,.65); --text-dim: rgba(255,255,255,.45);
+  --accent: #64D2FF; --nav-fg: rgba(255,255,255,.75); --nav-active-bg: rgba(10,132,255,.85);
+  --field: rgba(255,255,255,.1);
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    --app-bg: radial-gradient(120% 120% at 15% 0%, #EEF2FB 0%, #F2F2F7 55%, #E8E8EE 100%);
+    --sidebar-bg: rgba(255,255,255,.55); --hairline: rgba(0,0,0,.09);
+    --card-bg: rgba(255,255,255,.75); --card-border: rgba(0,0,0,.08);
+    --text: #1D1D1F; --text-mid: #6E6E73; --text-dim: #86868B;
+    --accent: #0A84FF; --nav-fg: #1D1D1F; --nav-active-bg: rgba(10,132,255,.85);
+    --field: rgba(255,255,255,.9);
+  }
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; display: flex; background: var(--app-bg); color: var(--text);
+       font: 14px/1.6 -apple-system, BlinkMacSystemFont, sans-serif; }
+
+.sidebar { width: 260px; flex-shrink: 0; background: var(--sidebar-bg);
+           border-right: 1px solid var(--hairline); backdrop-filter: blur(30px);
+           padding: 18px 12px; height: 100vh; overflow-y: auto; position: sticky; top: 0; }
+.brand { font-size: 17px; font-weight: 700; padding: 0 8px; }
+.brand-sub { font-size: 12px; color: var(--text-dim); padding: 0 8px 14px; }
+
+#search { width: 100%; margin-bottom: 12px; padding: 7px 10px; border-radius: 8px;
+          border: 1px solid var(--hairline); background: var(--field); color: var(--text);
+          font-size: 13px; outline: none; }
+#search:focus { border-color: var(--accent); }
+
+.nav-group { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em;
+             color: var(--text-dim); padding: 14px 8px 4px; }
+.nav-item { display: block; padding: 6px 10px; border-radius: 8px; font-size: 13px;
+            color: var(--nav-fg); text-decoration: none; cursor: pointer;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nav-item:hover { background: var(--card-bg); }
+.nav-item.active { background: var(--nav-active-bg); color: #fff; }
+
+.content { flex: 1; padding: 32px 44px; max-width: 880px; }
+
+/* rendered markdown */
+#doc h1 { font-size: 26px; margin-top: 0; }
+#doc h2 { font-size: 19px; margin-top: 1.6em; border-bottom: 1px solid var(--hairline); padding-bottom: 6px; }
+#doc h3 { font-size: 15px; margin-top: 1.4em; }
+#doc a { color: var(--accent); text-decoration: none; }
+#doc a:hover { text-decoration: underline; }
+#doc code { background: var(--card-bg); border: 1px solid var(--card-border);
+            border-radius: 5px; padding: 1px 5px; font: 12px ui-monospace, SFMono-Regular, monospace; }
+#doc pre { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 10px;
+           padding: 14px; overflow-x: auto; }
+#doc pre code { background: none; border: none; padding: 0; }
+#doc table { border-collapse: collapse; width: 100%; font-size: 13px; }
+#doc th, #doc td { border: 1px solid var(--hairline); padding: 6px 10px; text-align: left; vertical-align: top; }
+#doc th { background: var(--card-bg); }
+#doc blockquote { margin: 0; padding-left: 14px; border-left: 3px solid var(--accent); color: var(--text-mid); }
+#doc hr { border: none; border-top: 1px solid var(--hairline); }
+.wikilink-dead { color: var(--text-dim); }
+
+/* search results */
+#results .hit { display: block; background: var(--card-bg); border: 1px solid var(--card-border);
+                border-radius: 10px; padding: 10px 14px; margin-bottom: 10px; cursor: pointer;
+                color: var(--text); text-decoration: none; }
+#results .hit:hover { border-color: var(--accent); }
+#results .hit-title { font-weight: 600; font-size: 13px; }
+#results .hit-context { font-size: 12px; color: var(--text-mid); }
+#results .hit-context mark { background: var(--accent); color: #000; border-radius: 3px; padding: 0 2px; }
+#results .empty { color: var(--text-dim); padding: 8px 2px; }
