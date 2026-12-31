@@ -2,7 +2,7 @@
 
 ## Requirements
 
-- macOS 14.4 (Sonoma) or later
+- macOS 14.7.7 or later (on macOS 15: 15.6 or later)
 - Apple Silicon Mac (CPU/GPU temperature sensors are Apple Silicon-only)
 - A Corsair Xeneon Edge™ connected via USB-C (recommended; Vardek also runs on
   any display so you can try it)
